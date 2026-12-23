@@ -12,6 +12,7 @@ use Choks\PasswordPolicy\Service\PasswordHistory;
 use Choks\PasswordPolicy\Tests\KernelTestCase;
 use Choks\PasswordPolicy\Tests\Resources\App\Entity\Subject;
 use Choks\PasswordPolicy\ValueObject\Password;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @group time-sensitive
@@ -33,9 +34,7 @@ final class PasswordHistoryTest extends KernelTestCase
         $this->passwordHistory->clear();
     }
 
-    /**
-     * @dataProvider providerForValidateTest
-     */
+    #[DataProvider('providerForValidateTest')]
     public function testAddThenAskIfUsed(
         HistoryPolicyInterface $policy,
         array                  $passwordsInHistory,
@@ -100,9 +99,7 @@ final class PasswordHistoryTest extends KernelTestCase
         ];
     }
 
-    /**
-     * @dataProvider providerForAddTestWithTimeFrame
-     */
+    #[DataProvider('providerForAddTestWithTimeFrame')]
     public function testAddThenAskIfUsedWithinTimeFrame(
         HistoryPolicyInterface $policy,
         int                    $interval,

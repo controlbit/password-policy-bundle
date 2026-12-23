@@ -67,7 +67,7 @@ final class SearchCriteria
             'Subject: %s, Start Date: %s, Order: %s, Limit: %s',
             $this->subject?->getIdentifier() ?? 'N\A',
             $this->startDate?->format(DATE_ATOM) ?? 'N\A',
-            $this->order?->value ?? 'N\A',
+            $this->order->value ?? 'N\A',
             $this->limit ?? 'N\A',
         );
     }

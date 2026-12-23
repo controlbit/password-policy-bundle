@@ -14,7 +14,7 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension as SymfonyExtension;
-use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -23,7 +23,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *               connection: string,
  *               table: string
  *           },
-*            cache: array{
+ *            cache: array{
  *                adapter: string,
  *                key_prefix: string
  *            },
@@ -32,6 +32,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * @psalm-type Config = array{
  *     enabled: bool,
+ *     produce_json_bad_request:bool,
  *     policy_provider: class-string|string,
  *     special_chars: string,
  *     trim: bool,
@@ -70,7 +71,8 @@ final class Extension extends SymfonyExtension
     public function load(array $configs, ContainerBuilder $container): void
     {
         $configuration = new Configuration();
-        $config        = $this->processConfiguration($configuration, $configs);
+        /** @var Config $config */
+        $config = $this->processConfiguration($configuration, $configs);
 
         if (empty($config['salt'])) {
             throw new InvalidConfigurationException(
@@ -91,12 +93,12 @@ final class Extension extends SymfonyExtension
         $container->setParameter('password_policy.salt', $config['salt']);
         $container->setParameter('password_policy.cipher_method', $config['cipher_method']);
 
-        $this->registerStorageAdapter($container, $config['storage'] ?? []);
+        $this->registerStorageAdapter($container, $config['storage']);
 
-        $loader = new XmlFileLoader($container, new FileLocator(__DIR__.'/../Resources/Config'));
-        $loader->load('services.xml');
-        $loader->load('commands.xml');
-        $loader->load('events.xml');
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/Config'));
+        $loader->load('services.yaml');
+        $loader->load('commands.yaml');
+        $loader->load('events.yaml');
     }
 
     /**
@@ -129,29 +131,28 @@ final class Extension extends SymfonyExtension
             throw new InvalidConfigurationException('You can choose only one storage config.');
         }
 
-        if (\array_key_exists('dbal', $storageConfig)) {
-            $tableName           = $storageConfig['dbal']['table'];
-            $connectionName      = $storageConfig['dbal']['connection'];
-            $connectionServiceId = \sprintf('doctrine.dbal.%s_connection', $connectionName);
-            $definition          = new Definition(DbalStorageAdapter::class);
-            $definition
-                ->setArgument('$connection', new Reference($connectionServiceId))
-                ->setArgument('$tableName', $tableName)
-                ->addTag('doctrine.event_listener', [
-                    'event'      => 'postGenerateSchema',
-                    'connection' => $connectionName,
-                ])
-            ;
+        $tableName           = $storageConfig['dbal']['table'];
+        $connectionName      = $storageConfig['dbal']['connection'];
+        $connectionServiceId = \sprintf('doctrine.dbal.%s_connection', $connectionName);
+        $definition          = new Definition(DbalStorageAdapter::class);
+        $definition
+            ->setArgument('$connection', new Reference($connectionServiceId))
+            ->setArgument('$tableName', $tableName)
+            ->addTag('doctrine.event_listener', [
+                'event'      => 'postGenerateSchema',
+                'connection' => $connectionName,
+            ])
+        ;
 
-            $container->setAlias('password_policy.storage.dbal.connection', $connectionServiceId);
-            $container->setParameter('password_policy.storage.dbal.table', $tableName);
-        }
+        $container->setAlias('password_policy.storage.dbal.connection', $connectionServiceId);
+        $container->setParameter('password_policy.storage.dbal.table', $tableName);
 
         if (\array_key_exists('cache', $storageConfig)) {
-            $definition          = new Definition(CacheStorageAdapter::class);
+            $definition = new Definition(CacheStorageAdapter::class);
             $definition
                 ->setArgument('$cache', new Reference($storageConfig['cache']['adapter']))
-                ->setArgument('$keyPrefix', $storageConfig['cache']['key_prefix']);
+                ->setArgument('$keyPrefix', $storageConfig['cache']['key_prefix'])
+            ;
         }
 
         $definition->setPublic(false);

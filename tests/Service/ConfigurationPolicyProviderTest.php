@@ -6,6 +6,7 @@ namespace Choks\PasswordPolicy\Tests\Service;
 use Choks\PasswordPolicy\Contract\PasswordPolicySubjectInterface;
 use Choks\PasswordPolicy\Service\ConfigurationPolicyProvider;
 use Choks\PasswordPolicy\Tests\KernelTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @psalm-import-type Config from \Choks\PasswordPolicy\Service\ConfigurationPolicyProvider
@@ -13,10 +14,9 @@ use Choks\PasswordPolicy\Tests\KernelTestCase;
 final class ConfigurationPolicyProviderTest extends KernelTestCase
 {
     /**
-     * @dataProvider providerForGetPolicyTest
-     *
      * @param  Config  $config
      */
+    #[DataProvider('providerForGetPolicyTest')]
     public function testGetPolicy(array $config, bool $haveHistoryPolicySet): void
     {
         $provider = new ConfigurationPolicyProvider($config);

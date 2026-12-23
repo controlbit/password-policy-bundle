@@ -1,19 +1,20 @@
-FROM php:8.2-cli-bullseye AS base
+FROM php:8.5.14-cli-trixie AS base
 
 # SYS: Install required packages
 RUN apt-get update
-RUN apt-get install --no-install-recommends -y bash
-RUN apt-get install --no-install-recommends -y git
-RUN apt-get install --no-install-recommends -y sudo
-RUN apt-get install --no-install-recommends -y autoconf
-RUN apt-get install --no-install-recommends -y gcc
-RUN apt-get install --no-install-recommends -y g++
-RUN apt-get install --no-install-recommends -y make
-RUN apt-get install --no-install-recommends -y gettext
-RUN apt-get install --no-install-recommends -y nano
-RUN apt-get install --no-install-recommends -y zip
-RUN apt-get install --no-install-recommends -y libzip-dev
-RUN apt-get install --no-install-recommends -y libxml2-dev
+RUN apt-get install --no-install-recommends -y  \
+bash \
+git \
+sudo \
+autoconf \
+gcc \
+g++ \
+make \
+gettext \
+nano \
+zip \
+libzip-dev \
+libxml2-dev
 
 COPY files/bin                    /usr/local/bin/
 

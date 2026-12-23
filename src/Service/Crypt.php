@@ -27,7 +27,7 @@ final class Crypt
         }
 
         /** @var string|false $iv */
-        $iv = \openssl_random_pseudo_bytes($ivLength, $isStrong);
+        $iv = \openssl_random_pseudo_bytes($ivLength, $isStrong); // @phpstan-ignore varTag.nativeType
 
         if (false === $isStrong) {
             throw new CryptException('Crypt Algorithm is not strong.');

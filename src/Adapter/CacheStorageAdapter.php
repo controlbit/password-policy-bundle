@@ -14,7 +14,7 @@ use Symfony\Component\Cache\Adapter\AdapterInterface;
 
 final class CacheStorageAdapter implements StorageAdapterInterface
 {
-    private const SUBJECT_LIST_KEY = 'subject_list';
+    private const string SUBJECT_LIST_KEY = 'subject_list';
 
     public function __construct(private readonly AdapterInterface $cache, private readonly string $keyPrefix)
     {
@@ -101,7 +101,7 @@ final class CacheStorageAdapter implements StorageAdapterInterface
     }
 
     /**
-     * @return array<Password>
+     * @return Password[]
      */
     private function getSubjectPasswords(PasswordPolicySubjectInterface|string $subject): array
     {
@@ -117,6 +117,7 @@ final class CacheStorageAdapter implements StorageAdapterInterface
             $value = [];
         }
 
+        /** @var Password[] $value */
         return $value;
     }
 
@@ -162,6 +163,7 @@ final class CacheStorageAdapter implements StorageAdapterInterface
             $value = [];
         }
 
+        /** @var string[] $value */
         return $value;
     }
 

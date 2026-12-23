@@ -28,7 +28,7 @@ class PasswordPolicyValidationExceptionListener
 
         $request     = $event->getRequest();
         $contentType = $request->headers->get('content-type');
-        $format      = $request->attributes->get('_route_params')['_format'] ?? null;
+        $format      = $request->attributes->get('_route_params')['_format'] ?? null; // @phpstan-ignore offsetAccess.nonOffsetAccessible
 
         if ($format !== 'json' && \strtolower((string)$contentType) !== 'application/json') {
             return;

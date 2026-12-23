@@ -20,9 +20,6 @@ class Configuration implements ConfigurationInterface
     {
         $treeBuilder = new TreeBuilder('password_policy');
 
-        /**
-         * @phpstan-ignore-next-line
-         */
         $treeBuilder
             ->getRootNode()
                 ->addDefaultsIfNotSet()
@@ -63,9 +60,6 @@ class Configuration implements ConfigurationInterface
     private function getPolicyConfiguration(): NodeDefinition
     {
         $node = new ArrayNodeDefinition('policy');
-        /**
-         * @phpstan-ignore-next-line
-         */
         $node
             ->addDefaultsIfNotSet()
                 ->children()
@@ -101,9 +95,6 @@ class Configuration implements ConfigurationInterface
     {
         $node = new ArrayNodeDefinition($nodeName);
 
-        /**
-         * @phpstan-ignore-next-line
-         */
         $node
              ->children()
                  ->enumNode('unit')
@@ -133,9 +124,6 @@ class Configuration implements ConfigurationInterface
             ],
         ];
 
-        /**
-         * @phpstan-ignore-next-line
-         */
         $node
             ->treatNullLike($defaultStorageValue)
             ->children()

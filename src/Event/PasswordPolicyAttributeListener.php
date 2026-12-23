@@ -81,8 +81,8 @@ final class PasswordPolicyAttributeListener
         $reflection = new \ReflectionObject($subject);
         $attributes = $reflection->getAttributes(PasswordPolicy::class);
         /** @var \ReflectionAttribute<object>|null $attribute */
-        $attribute = \reset($attributes);
+        $attribute = \array_first($attributes);
 
-        return false !== $attribute;
+        return null !== $attribute;
     }
 }

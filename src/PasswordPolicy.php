@@ -18,7 +18,7 @@ final class PasswordPolicy extends Bundle
         return 'password_policy';
     }
 
-    public function getContainerExtension(): ?ExtensionInterface
+    public function getContainerExtension(): ExtensionInterface
     {
         return new Extension();
     }

@@ -31,7 +31,8 @@ trait TimeFrameTrait
             throw new RuntimeException('History Time period cannot be determined. Not configured.');
         }
 
-        $interval = \DateInterval::createFromDateString(
+        /** @var \DateInterval|false $interval */
+        $interval = \DateInterval::createFromDateString( // @phpstan-ignore varTag.nativeType
             \sprintf("%d %s", $this->period, $this->unit)
         );
 

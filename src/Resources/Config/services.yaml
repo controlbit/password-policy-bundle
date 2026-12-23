@@ -1,0 +1,35 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    # Password History
+    Choks\PasswordPolicy\Service\PasswordHistory: ~
+
+    Choks\PasswordPolicy\Contract\PasswordHistoryInterface: '@Choks\PasswordPolicy\Service\PasswordHistory'
+
+    password_policy.history: '@Choks\PasswordPolicy\Service\PasswordHistory'
+
+    # Policy Checker
+    Choks\PasswordPolicy\Service\PolicyChecker:
+        arguments:
+            $specialChars: '%password_policy.special_chars%'
+            $trim: '%password_policy.trim%'
+
+    Choks\PasswordPolicy\Contract\PolicyCheckerInterface: '@Choks\PasswordPolicy\Service\PolicyChecker'
+
+    password_policy.checker: '@Choks\PasswordPolicy\Service\PolicyChecker'
+
+    # Crypt
+    Choks\PasswordPolicy\Service\Crypt:
+        arguments:
+            $cipherMethod: '%password_policy.cipher_method%'
+            $salt: '%password_policy.salt%'
+
+    # Expiration
+    Choks\PasswordPolicy\Service\PasswordExpiration: ~
+
+    password_policy.expiration: '@Choks\PasswordPolicy\Service\PasswordExpiration'
+
+    Choks\PasswordPolicy\Contract\PasswordExpirationInterface: '@Choks\PasswordPolicy\Service\PasswordExpiration'

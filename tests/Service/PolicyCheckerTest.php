@@ -7,6 +7,7 @@ use Choks\PasswordPolicy\Contract\PasswordHistoryInterface;
 use Choks\PasswordPolicy\Contract\PolicyCheckerInterface;
 use Choks\PasswordPolicy\Tests\KernelTestCase;
 use Choks\PasswordPolicy\Tests\Resources\App\Entity\Subject;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class PolicyCheckerTest extends KernelTestCase
 {
@@ -19,9 +20,7 @@ final class PolicyCheckerTest extends KernelTestCase
         $this->passwordHistory = self::getContainer()->get(PasswordHistoryInterface::class);
     }
 
-    /**
-     * @dataProvider providerForValidateTest
-     */
+    #[DataProvider('providerForValidateTest')]
     public function testValidateCharacters(?string $password, int $expectedViolationCount): void
     {
         $subject    = new Subject(1, $password);
