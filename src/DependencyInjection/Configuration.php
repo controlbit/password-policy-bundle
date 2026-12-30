@@ -125,11 +125,11 @@ class Configuration implements ConfigurationInterface
         ];
 
         $node
-            ->addDefaultsIfNotSet($defaultStorageValue)
+            ->addDefaultsIfNotSet()
             ->treatNullLike($defaultStorageValue)
             ->children()
                 ->arrayNode('dbal')
-                    ->addDefaultsIfNotSet($defaultStorageValue['dbal'])
+                    ->addDefaultsIfNotSet()
                     ->children()
                         ->scalarNode('table')
                             ->defaultValue('password_history')

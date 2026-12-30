@@ -118,44 +118,39 @@ final class Extension extends SymfonyExtension
      */
     private function registerStorageAdapter(ContainerBuilder $container, array $storageConfig): void
     {
-        if (\count($storageConfig) === 0) {
-            $storageConfig = [
-                'dbal' => [
-                    'table'      => 'password_history',
-                    'connection' => 'default',
-                ],
-            ];
-        }
-
         if (\count($storageConfig) > 1) {
-            throw new InvalidConfigurationException('You can choose only one storage config.');
+            $storageConfig = \array_slice($storageConfig, -1);
         }
 
-        $tableName           = $storageConfig['dbal']['table'];
-        $connectionName      = $storageConfig['dbal']['connection'];
-        $connectionServiceId = \sprintf('doctrine.dbal.%s_connection', $connectionName);
-        $definition          = new Definition(DbalStorageAdapter::class);
-        $definition
-            ->setArgument('$connection', new Reference($connectionServiceId))
-            ->setArgument('$tableName', $tableName)
-            ->addTag('doctrine.event_listener', [
-                'event'      => 'postGenerateSchema',
-                'connection' => $connectionName,
-            ])
-        ;
+        if (\array_key_exists('dbal', $storageConfig)) {
+            $tableName           = $storageConfig['dbal']['table'];
+            $connectionName      = $storageConfig['dbal']['connection'];
+            $connectionServiceId = \sprintf('doctrine.dbal.%s_connection', $connectionName);
+            $definition          = new Definition(DbalStorageAdapter::class);
+            $definition
+                ->setPublic(false)
+                ->setArgument('$connection', new Reference($connectionServiceId))
+                ->setArgument('$tableName', $tableName)
+                ->addTag('doctrine.event_listener', [
+                    'event'      => 'postGenerateSchema',
+                    'connection' => $connectionName,
+                ])
+            ;
 
-        $container->setAlias('password_policy.storage.dbal.connection', $connectionServiceId);
-        $container->setParameter('password_policy.storage.dbal.table', $tableName);
+            $container->setAlias('password_policy.storage.dbal.connection', $connectionServiceId);
+            $container->setParameter('password_policy.storage.dbal.table', $tableName);
+            $container->setDefinition(StorageAdapterInterface::class, $definition);
+        }
 
         if (\array_key_exists('cache', $storageConfig)) {
             $definition = new Definition(CacheStorageAdapter::class);
             $definition
+                ->setPublic(false)
                 ->setArgument('$cache', new Reference($storageConfig['cache']['adapter']))
                 ->setArgument('$keyPrefix', $storageConfig['cache']['key_prefix'])
             ;
-        }
 
-        $definition->setPublic(false);
-        $container->setDefinition(StorageAdapterInterface::class, $definition);
+            $container->setDefinition(StorageAdapterInterface::class, $definition);
+        }
     }
 }

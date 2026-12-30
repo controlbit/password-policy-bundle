@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Choks\PasswordPolicy\Tests\Service;
 
-use Choks\PasswordPolicy\Adapter\ArrayStorageAdapter;
 use Choks\PasswordPolicy\Contract\HistoryPolicyInterface;
 use Choks\PasswordPolicy\Contract\StorageAdapterInterface;
 use Choks\PasswordPolicy\Criteria\SearchCriteria;
@@ -148,12 +147,13 @@ final class PasswordHistoryTest extends KernelTestCase
         $records = [...$this->storageAdapter->get(new SearchCriteria())];
         $this->storageAdapter->clear();
 
+        $totalRecords = \count($records);
         foreach ($records as $index => $item) {
             $newRecord = new Password(
                 $item->getSubjectIdentifier(),
                 $item->getHashedPassword(),
                 $item->getCreatedAt()->setTimestamp(
-                    $item->getCreatedAt()->getTimestamp() - ($intervalSec * ($index + 1))
+                    $item->getCreatedAt()->getTimestamp() - ($intervalSec * ($totalRecords - $index + 1))
                 )
             );
 

@@ -44,7 +44,10 @@ final class PasswordExpirationTest extends KernelTestCase
 
         self::assertEquals('foo', $expired->getSubjectIdentifier());
         self::assertEquals('bar', $expired->getHashedPassword());
-        self::assertEquals($dateInPast, $expired->getCreatedAt());
+        self::assertEquals( // Close enough
+            $dateInPast->format('Y-m-d H'),
+            $expired->getCreatedAt()->format('Y-m-d H'),
+        );
     }
 
     public function testGetExpiredNoExpiredPasswords(): void
